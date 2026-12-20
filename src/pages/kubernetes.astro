@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import NodeLink from '../components/NodeLink.astro';
+import '../styles/thales.css';
+import { kubernetes, platform, workloads } from '../data/infrastructure';
+---
+<Base title="Kubernetes - THALES" active="kubernetes">
+    <div class="header">
+        <h1>KUBERNETES</h1>
+        <p>Cluster {kubernetes.name}</p>
+    </div>
+
+    <div class="section" style="margin-bottom: 3rem;">
+        <div class="section-title">Nodes</div>
+        <a class="layer-link" href="/topology#layer=kubernetes">view the Kubernetes layer in 3D &rarr;</a>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">{kubernetes.summary}</p>
+        <div class="hw-grid">
+            {kubernetes.nodes.map((n) => (
+                <div class="hw-card">
+                    <h3><NodeLink name={n.name} /></h3>
+                    <div class="spec-row"><span class="spec-label">Role</span><span class="spec-value">{n.role}</span></div>
+                    <div class="spec-row"><span class="spec-label">Proxmox host</span><span class="spec-value">{n.host}</span></div>
+                </div>
+            ))}
+        </div>
+    </div>
+
+    <div class="section" style="margin-bottom: 3rem;">
+        <div class="section-title">Platform</div>
+        <div class="service-grid">
+            {platform.map((p) => (
+                <div class="service-item">
+                    <div class="service-dot"></div>
+                    <div>
+                        <div class="service-name">{p.name} <span class="service-purpose">{p.version}</span></div>
+                        <div class="service-purpose">{p.purpose}</div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+
+    <div class="section" style="margin-bottom: 3rem;">
+        <div class="section-title">Delivery Pipeline</div>
+        <p style="color: var(--text-secondary); line-height: 1.8;">
+            git push &rarr; Jenkins &rarr; Kaniko build &rarr; Trivy CRITICAL gate &rarr; private registry &rarr; manifest commit &rarr; Flux reconcile.
+            The portfolio adds a Flagger blue/green stage with webhook gates before a PR promotes it to production.
+        </p>
+    </div>
+
+    <div class="section" style="margin-bottom: 3rem;">
+        <div class="section-title">Workloads</div>
+        <a class="layer-link" href="/topology#layer=services">view the services layer in 3D &rarr;</a>
+        <div class="hw-grid">
+            {workloads.map((w) => (
+                <div class="hw-card">
+                    <h3><NodeLink name={w.name} /></h3>
+                    <div class="spec-row"><span class="spec-label">Namespace</span><span class="spec-value">{w.namespace}</span></div>
+                    <div class="spec-row"><span class="spec-label">What</span><span class="spec-value">{w.what}</span></div>
+                    <div class="spec-row"><span class="spec-label">Exposure</span><span class="spec-value">{w.public ? 'Public' : 'Internal'}</span></div>
+                </div>
+            ))}
+        </div>
+    </div>
+</Base>

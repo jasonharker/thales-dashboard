@@ -1,0 +1,138 @@
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 0;
+            padding: 15px 30px;
+            text-align: center;
+        }
+        .stat-box .number {
+            font-size: 2rem;
+            color: var(--primary-green);
+            font-weight: bold;
+        }
+        .stat-box .label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .message-form {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 0;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--panel-50);
+            border: 1px solid var(--border-glow);
+            border-radius: 0;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+        }
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .btn-submit {
+            background: var(--primary-green);
+            color: var(--bg-black);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s var(--ease-out), background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+        }
+        .btn-submit:hover {
+            opacity: 0.85;
+        }
+        .message-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 0;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s var(--ease-out);
+        }
+        .message-card:hover {
+            border-color: var(--primary-green);
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--green-a10);
+        }
+        .message-author {
+            color: var(--primary-green);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .message-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .message-body {
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 40px 0;
+        }
+        .pagination a,
+        .pagination span {
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 0;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: opacity 0.2s var(--ease-out), background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+        }
+        .pagination a:hover {
+            background: var(--primary-green);
+            color: var(--bg-black);
+        }
+        .pagination .current {
+            background: var(--primary-green);
+            color: var(--bg-black);
+            font-weight: bold;
+        }
+        .alert {
+            padding: 15px 20px;
+            border-radius: 0;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: var(--green-a10);
+            border: 1px solid var(--primary-green);
+            color: var(--primary-green);
+        }
+        .alert-error {
+            background: color-mix(in oklch, var(--error-red) 10%, transparent);
+            border: 1px solid var(--error-red);
+            color: var(--error-red);
+        }

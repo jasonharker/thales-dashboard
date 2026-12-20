@@ -1,0 +1,41 @@
+---
+import '../styles/dashboard.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  active: 'overview' | 'infrastructure' | 'kubernetes' | 'topology' | 'guestbook';
+  /** Full-viewport 3D scene layout (topology). */
+  scene?: boolean;
+}
+const { title, active, scene = false } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{title}</title>
+</head>
+<body>
+    <div id="digital-rain"></div>
+
+    <div class:list={['container', { 'container--scene': scene }]}>
+        <Nav active={active} />
+        <slot />
+    </div>
+
+    <Footer />
+    <slot name="after" />
+
+    <script>
+        import { DigitalRain } from '../scripts/DigitalRain.js';
+        if (document.getElementById('digital-rain')) new DigitalRain('digital-rain');
+    </script>
+</body>
+</html>

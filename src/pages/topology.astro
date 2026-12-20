@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import TopologyData from '../components/TopologyData.astro';
+import '../styles/thales.css';
+
+const layers = { physical: 'Physical', proxmox: 'Proxmox', kubernetes: 'Kubernetes', services: 'Services', external: 'External' };
+const views = ['overview', 'side', 'top'];
+// ponytail: M1 shell only. M2 wires these controls with addEventListener (the PHP version used inline onclick).
+---
+<Base title="Topology - THALES" active="topology" scene>
+    <section class="scene scene--explore" aria-labelledby="scene-title">
+        <div class="scene-stage">
+            <canvas id="homelabCanvas" data-mode="explore" aria-label="3D view of THALES: five layers from physical hardware to the edge"></canvas>
+
+            <div class="hud hud-title" data-reserve="top">
+                <h1 id="scene-title">TOPOLOGY</h1>
+                <p>Every host, guest, node and workload in THALES &mdash; click a node for details</p>
+            </div>
+
+            <aside class="node-drawer" id="homelabNodeInfo" aria-labelledby="homelabNodeTitle" hidden>
+                <button type="button" class="node-drawer-close" aria-label="Close node details">&times;</button>
+                <h2 id="homelabNodeTitle">Select a node</h2>
+                <dl id="homelabNodeDetails" aria-live="polite"></dl>
+            </aside>
+        </div>
+
+        <div class="scene-controls">
+            <div class="hud hud-search">
+                <label for="homelabSearch" class="prompt">&gt; find</label>
+                <input type="search" id="homelabSearch" placeholder="traefik, cratylus, solon…" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="hud hud-view" role="group" aria-label="Camera view">
+                {views.map((view, i) => (
+                    <button type="button" class="control-button" data-view={view} aria-pressed={i === 0 ? 'true' : 'false'}>{view}</button>
+                ))}
+            </div>
+
+            <details class="hud hud-layers" open>
+                <summary>layers</summary>
+                {Object.entries(layers).map(([key, label]) => (
+                    <label class="layer-toggle"><input type="checkbox" checked data-layer={key}> <span class={`swatch swatch--${key}`} aria-hidden="true"></span>{label}</label>
+                ))}
+            </details>
+
+            <div class="hud hud-toggles">
+                <div role="group" aria-label="Animation">
+                    <button type="button" class="control-button" id="rotateBtn" aria-pressed="true">--rotate</button>
+                    <button type="button" class="control-button" id="trafficBtn" aria-pressed="true">--traffic</button>
+                    <button type="button" class="control-button" id="labelsBtn" aria-pressed="true">--labels</button>
+                </div>
+                <p class="hud-stats"><strong id="homelabNodeCount">0</strong> nodes &middot; <strong id="homelabLinkCount">0</strong> links</p>
+            </div>
+        </div>
+    </section>
+
+    <TopologyData slot="after" />
+</Base>

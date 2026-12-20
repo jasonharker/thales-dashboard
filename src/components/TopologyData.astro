@@ -1,0 +1,7 @@
+---
+import { topology } from '../data/infrastructure';
+
+// Escape < and & like PHP's JSON_HEX_TAG | JSON_HEX_AMP so the payload can't close the tag.
+const json = JSON.stringify(topology).replace(/</g, '\\u003c').replace(/&/g, '\\u0026');
+---
+<script type="application/json" id="topology-data" set:html={json} />

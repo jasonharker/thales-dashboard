@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import NodeLink from '../components/NodeLink.astro';
+import TopologyData from '../components/TopologyData.astro';
+import '../styles/thales.css';
+import { stats, versions, workloads } from '../data/infrastructure';
+import { recentMessages, shortDate } from '../lib/db';
+
+const messages = await recentMessages(3);
+---
+<Base title="THALES" active="overview">
+    <section class="scene scene--hero" aria-labelledby="scene-title">
+        <div class="scene-stage">
+            <canvas id="homelabCanvas" data-mode="hero" aria-label="3D view of THALES: five layers from physical hardware to the edge. Select a node to open it in the topology explorer."></canvas>
+
+            <div class="hud hud-title" data-reserve="top">
+                <h1 id="scene-title">THALES</h1>
+                <p>A private cloud in a studio apartment</p>
+                <div class="tech-badge">Proxmox &bull; Ceph &bull; Talos Kubernetes &bull; Cilium &bull; Flux GitOps &bull; Vault</div>
+            </div>
+        </div>
+
+        <div class="hud hud-strip" data-reserve="bottom">
+            {Object.entries(stats).map(([label, value]) => (
+                <div>
+                    <span class="stat-value">{value}</span>
+                    <div class="stat-label">{label}</div>
+                </div>
+            ))}
+            <a class="hud-cta" href="/topology">Explore &rarr;</a>
+        </div>
+    </section>
+
+    <div class="section" style="margin-bottom: 2rem;">
+        <p style="color: var(--text-secondary); line-height: 1.8;">
+            THALES (thay-leez) is a private cloud meeting all five NIST SP 800-145 characteristics, run by one cloud engineer
+            whose day job is Azure/AKS. It exists so every technology met at work has already been built, broken and understood at home.
+            This page is served from it: Cloudflare &rarr; cloudflared &rarr; Traefik &rarr; Astro on Node.js &rarr; MariaDB, all on the cluster described here.
+        </p>
+    </div>
+
+    <div class="section" style="margin-bottom: 3rem;">
+        <div class="section-title">Workloads</div>
+        <a class="layer-link" href="/topology#layer=services">view the services layer in 3D &rarr;</a>
+        <div class="service-grid">
+            {workloads.map((w) => (
+                <div class="service-item">
+                    <div class="service-dot"></div>
+                    <div>
+                        <div class="service-name"><NodeLink name={w.name} /></div>
+                        <div class="service-purpose">{w.what}</div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+
+    <div class="section" style="margin-bottom: 3rem;">
+        <div class="section-title">Versions</div>
+        <div class="hw-grid">
+            <div class="hw-card">
+                {Object.entries(versions).map(([component, version]) => (
+                    <div class="spec-row"><span class="spec-label">{component}</span><span class="spec-value">{version}</span></div>
+                ))}
+            </div>
+        </div>
+    </div>
+
+    {messages.length > 0 && (
+        <div class="section">
+            <div class="section-title">From the <a href="/guestbook" style="color: inherit;">Guestbook</a></div>
+            {messages.map((m) => (
+                <div class="service-item" style="display: block; margin-bottom: 1rem;">
+                    <div class="service-name">{m.name} <span class="service-purpose">{shortDate(m.created_at)}</span></div>
+                    <div class="service-purpose">{m.message.split('\n').map((line, i) => <>{i > 0 && <br />}{line}</>)}</div>
+                </div>
+            ))}
+        </div>
+    )}
+
+    <TopologyData slot="after" />
+</Base>

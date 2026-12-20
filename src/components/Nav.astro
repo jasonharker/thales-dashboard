@@ -1,0 +1,36 @@
+---
+import { dbOnline } from '../lib/db';
+
+interface Props { active: 'overview' | 'infrastructure' | 'kubernetes' | 'topology' | 'guestbook' }
+const { active } = Astro.props;
+
+const pages = {
+  overview: '/',
+  infrastructure: '/infrastructure',
+  kubernetes: '/kubernetes',
+  topology: '/topology',
+  guestbook: '/guestbook',
+} as const;
+const online = await dbOnline();
+---
+<nav class="navbar" aria-label="Primary">
+    <div class="nav-container">
+        <div class="nav-top-row">
+            <a href="/" class="nav-brand"><span class="brand-icon">&#x27C1;</span> THALES</a>
+
+            <div class="status-indicators">
+                <span class:list={['status-pill', online ? 'status-online' : 'status-offline']}>
+                    <span class="status-light"></span> DB
+                </span>
+            </div>
+        </div>
+
+        <p class="nav-prompt">
+            <span class="nav-ps1" aria-hidden="true">thales@anaximander:~$ cd</span>
+            {Object.entries(pages).map(([page, href]) => (
+                <a href={href} class="nav-link" aria-current={active === page ? 'page' : undefined}>{page}</a>
+            ))}
+            <span class="nav-cursor" aria-hidden="true">&#x258C;</span>
+        </p>
+    </div>
+</nav>

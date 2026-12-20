@@ -1,0 +1,420 @@
+        .section-category {
+            color: var(--accent-purple);
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Hardware Spec Cards */
+        .hw-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .hw-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            padding: 1.5rem;
+            transition: border-color 0.2s var(--ease-out);
+        }
+        .hw-card:hover { border-color: var(--primary-green); }
+        .hw-card h3 {
+            color: var(--primary-green);
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+        .hw-card .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.35rem 0;
+            border-bottom: 1px solid var(--green-a10);
+            font-size: 0.8rem;
+        }
+        .hw-card .spec-row:last-child { border-bottom: none; }
+        .hw-card .spec-label { color: var(--text-secondary); }
+        .hw-card .spec-value { color: var(--neon-cyan); font-family: var(--font-mono); }
+
+        /* Service List */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .service-item {
+            background: var(--panel-50);
+            border: 1px solid var(--green-a15);
+            padding: 1rem;
+            transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .service-item:hover {
+            border-color: var(--primary-green);
+            background: var(--green-a05);
+        }
+        .service-item .service-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-green);
+            flex-shrink: 0;
+        }
+        .service-item .service-name {
+            color: var(--primary-green);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .service-item .service-purpose {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        /* Lesson Cards */
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .lesson-card {
+            background: var(--red-a03);
+            border: 1px solid var(--orange-a20);
+            padding: 1.5rem;
+            transition: border-color 0.2s var(--ease-out);
+        }
+        .lesson-card:hover { border-color: var(--warning-orange); }
+        .lesson-card h3 {
+            color: var(--warning-orange);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .lesson-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .lesson-card li {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            line-height: 1.6;
+            padding: 0.3rem 0;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+        .lesson-card li::before {
+            content: '\203A';
+            position: absolute;
+            left: 0;
+            color: var(--warning-orange);
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .hw-grid { grid-template-columns: 1fr; }
+        }
+
+/* ── 3D scene: overview hero + topology explorer ─────────────────────────
+   Stage = canvas + overlay HUDs. HUDs marked data-reserve="top|bottom" are
+   measured by HomelabTopology3D so the scene centres in the free band.
+   Desktop (≥1100px): every control floats over the canvas.
+   Below that: controls drop into one opaque strip under the canvas. */
+
+.container--scene {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+}
+
+.scene {
+    --hud-gap: 12px;
+    --hud-side: 17rem;
+    position: relative;
+    border: 1px solid var(--border-glow);
+    background: var(--scene-bg);
+}
+.scene--explore {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+}
+.scene--hero { margin-bottom: 32px; }
+
+.scene-stage {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    min-height: 320px;
+}
+.scene--hero .scene-stage { height: min(76svh, 820px); min-height: 440px; }
+.scene-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.hud {
+    position: absolute;
+    z-index: 2;
+    background: var(--panel-90);
+    border: 1px solid var(--border-glow);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+/* Title strip, top centre */
+.hud-title {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(44rem, calc(100% - 2 * var(--hud-side) - 4 * var(--hud-gap)));
+    border-top: none;
+    padding: 1rem 1.5rem;
+    text-align: center;
+}
+.hud-title h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--primary-green);
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+    overflow-wrap: anywhere;
+}
+.hud-title p { font-size: 0.85rem; }
+.scene--hero .hud-title { width: min(50rem, calc(100% - 2 * var(--hud-gap))); }
+.scene--hero .hud-title h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    text-shadow: var(--brand-glow);
+}
+.scene--hero .hud-title p { font-size: 1rem; margin-bottom: 0.75rem; }
+.scene--hero .tech-badge { padding: 6px 14px; font-size: 0.72rem; letter-spacing: 1.5px; }
+
+/* Explorer controls: four corners around the title */
+.scene-controls { display: contents; }
+.hud-search { top: var(--hud-gap); left: var(--hud-gap); width: var(--hud-side); display: flex; align-items: center; gap: 0.5rem; }
+.hud-view   { top: var(--hud-gap); right: var(--hud-gap); display: flex; gap: 6px; }
+.hud-layers { bottom: var(--hud-gap); left: var(--hud-gap); min-width: 11rem; }
+.hud-toggles { bottom: var(--hud-gap); right: var(--hud-gap); text-align: right; }
+
+.hud-search .prompt { color: var(--primary-green); white-space: nowrap; }
+.hud-search input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--green-a30);
+    color: var(--primary-green);
+    font: inherit;
+    padding: 0.2rem 0;
+}
+.hud-search input::placeholder { color: var(--green-dim); }
+
+.hud-layers summary {
+    cursor: pointer;
+    color: var(--primary-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.72rem;
+}
+.hud-layers[open] summary { margin-bottom: 0.4rem; }
+.layer-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0;
+    cursor: pointer;
+}
+.layer-toggle input { accent-color: var(--primary-green); }
+.swatch { width: 10px; height: 10px; flex-shrink: 0; }
+.swatch--physical   { background: var(--scene-physical); }
+.swatch--proxmox    { background: var(--scene-proxmox); }
+.swatch--kubernetes { background: var(--scene-kubernetes); }
+.swatch--services   { background: var(--scene-services); }
+.swatch--external   { background: var(--scene-external); }
+
+.hud-toggles [role="group"] { display: flex; gap: 6px; justify-content: flex-end; }
+.hud-stats { margin-top: 0.4rem; font-variant-numeric: tabular-nums; }
+.hud-stats strong { color: var(--primary-green); }
+
+/* Flag-style buttons: inverse video when on */
+.scene .control-button {
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 0;
+    border: 1px solid var(--green-a30);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+.scene .control-button:hover { background: var(--green-a10); color: var(--primary-green); transform: none; }
+.scene .control-button[aria-pressed="true"] {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    color: var(--bg-black);
+}
+
+/* Node drawer: terminal output */
+.node-drawer {
+    position: absolute;
+    z-index: 3;
+    top: var(--hud-gap);
+    right: var(--hud-gap);
+    width: min(340px, calc(100% - 2 * var(--hud-gap)));
+    max-height: calc(100% - 2 * var(--hud-gap));
+    overflow: auto;
+    background: var(--panel-90);
+    border: 1px solid var(--primary-green);
+    padding: 1rem 1.1rem;
+}
+.node-drawer h2 {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--primary-green);
+    margin-bottom: 0.75rem;
+    padding-right: 1.5rem;
+    overflow-wrap: anywhere;
+}
+.node-drawer h2::before { content: '$ describe node '; color: var(--text-secondary); font-weight: 400; }
+.node-drawer dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+    font-size: 0.78rem;
+}
+.node-drawer .detail-label { font-size: inherit; }
+.node-drawer .detail-value {
+    color: var(--neon-cyan);
+    font-size: inherit;
+    text-align: left;
+    max-width: none;
+    overflow-wrap: anywhere;
+}
+.node-drawer-close {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+.node-drawer-close:hover { color: var(--primary-green); }
+
+/* Hover tooltip (appended to <body> by InteractionManager) */
+.scene-tooltip {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    max-width: 240px;
+    padding: 0.5rem 0.75rem;
+    background: var(--panel-90);
+    border: 1px solid var(--primary-green);
+    color: var(--primary-green);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+.scene-tooltip-key { color: var(--text-secondary); }
+
+/* Hero stats strip, bottom edge */
+.hud-strip {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+}
+.hud-strip > div,
+.hud-strip > a {
+    padding: 0.8rem 0.5rem;
+    text-align: center;
+    border-left: 1px solid var(--border-glow);
+}
+.hud-strip > :first-child { border-left: none; }
+.hud-strip .stat-value { font-size: 1.6rem; margin-bottom: 0.1rem; }
+.hud-strip .stat-label { font-size: 0.72rem; }
+.hud-strip .hud-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-green);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.78rem;
+    transition: background-color 0.2s var(--ease-out);
+}
+.hud-strip .hud-cta:hover { background: var(--green-a10); }
+
+/* Cross-links from content pages into the explorer */
+.layer-link {
+    display: block;
+    text-align: center;
+    margin: -1rem 0 1.25rem;
+    font-size: 0.78rem;
+    color: var(--neon-cyan);
+}
+.node-link { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+.node-link:hover { color: var(--neon-cyan); }
+
+@media (max-width: 1099px) {
+    .scene-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        padding: 10px;
+        border-top: 1px solid var(--border-glow);
+        background: var(--panel-90);
+    }
+    .scene-controls .hud {
+        position: static;
+        width: auto;
+        border: none;
+        padding: 0;
+        background: none;
+    }
+    .hud-search { flex: 1 1 100%; }
+    .hud-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .hud-stats { margin-top: 0; }
+    .hud-title { width: calc(100% - 2 * var(--hud-gap)); padding: 0.75rem 1rem; }
+    .node-drawer {
+        top: auto;
+        bottom: 0;
+        right: 0;
+        left: 0;
+        width: auto;
+        max-height: 60%;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .scene--hero .scene-stage { height: 64svh; min-height: 380px; }
+    .scene--hero .tech-badge { display: none; }
+    .hud-strip { position: static; border-top: 1px solid var(--border-glow); }
+    .hud-strip > div, .hud-strip > a { border-top: 1px solid var(--border-glow); }
+    .hud-title p { font-size: 0.78rem; }
+}

@@ -1,0 +1,9 @@
+---
+import { nodeHref } from '../data/infrastructure';
+
+// A name that exists in the 3D scene links to it; anything else renders as plain text.
+interface Props { name: string }
+const { name } = Astro.props;
+const href = nodeHref(name);
+---
+{href ? <a class="node-link" href={href}>{name}</a> : name}
