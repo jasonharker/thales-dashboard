@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/guestbook.css';
+import { guestbookPage, insertMessage, longDate, PER_PAGE } from '../lib/db';
+import { clientIp } from '../lib/client-ip';
+import { turnstileSiteKey, verifyTurnstile } from '../lib/turnstile';
+
+// Redirect-after-POST result. No server session: a short-lived cookie scoped to this page.
+const FLASH = 'gb_flash';
+type Flash = { type: 'success' | 'error'; text: string };
+
+function validate(name: string, email: string, message: string): string[] {
+  const errors: string[] = [];
+  if (name.length < 2) errors.push('Name must be at least 2 characters');
+  if (name.length > 100) errors.push('Name must be less than 100 characters');
+  if (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Invalid email address');
+  if (message.length < 10) errors.push('Message must be at least 10 characters');
+  if (message.length > 1000) errors.push('Message must be less than 1000 characters');
+  if (/https?:\/\/|www\./i.test(`${name} ${message}`)) errors.push('Links are not allowed in guestbook posts');
+  return errors;
+}
+
+async function store(): Promise<Flash> {
+  // Cross-site form posts never get here: security.checkOrigin rejects them first.
+  let form: FormData;
+  try {
+    form = await Astro.request.formData();
+  } catch {
+    return { type: 'error', text: 'Invalid form submission. Please try again.' };
+  }
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const ip = clientIp(Astro.request.headers, () => Astro.clientAddress);
+
+  if (!(await verifyTurnstile(field('cf-turnstile-response'), ip))) {
+    return { type: 'error', text: 'CAPTCHA verification failed. Please try again.' };
+  }
+  const [name, email, message] = [field('name'), field('email'), field('message')];
+  const errors = validate(name, email, message);
+  if (errors.length) return { type: 'error', text: errors.join(', ') };
+
+  try {
+    await insertMessage({ name, email, message, ip, userAgent: Astro.request.headers.get('user-agent') ?? 'Unknown' });
+    return { type: 'success', text: 'Message posted successfully!' };
+  } catch (e) {
+    console.error('Guestbook insert failed:', (e as Error).message);
+    return { type: 'error', text: 'Failed to post message. Please try again.' };
+  }
+}
+
+if (Astro.request.method === 'POST') {
+  Astro.cookies.set(FLASH, await store(), {
+    path: '/guestbook', maxAge: 60, httpOnly: true, sameSite: 'strict', secure: Astro.url.protocol === 'https:',
+  });
+  return Astro.redirect('/guestbook', 303);
+}
+
+let flash: Flash | undefined;
+try { flash = Astro.cookies.get(FLASH)?.json(); } catch { /* malformed cookie */ }
+if (flash) Astro.cookies.delete(FLASH, { path: '/guestbook' });
+
+const currentPage = Math.max(1, parseInt(Astro.url.searchParams.get('page') ?? '', 10) || 1);
+const { messages, total, today, thisWeek } = await guestbookPage(currentPage);
+const totalPages = Math.ceil(total / PER_PAGE);
+const siteKey = turnstileSiteKey();
+---
+<Base title="Guestbook - THALES" active="guestbook">
+    <div class="header">
+        <h1>GUESTBOOK</h1>
+        <p>Leave your mark on the THALES infrastructure</p>
+    </div>
+
+    {flash && <div class:list={['alert', flash.type === 'success' ? 'alert-success' : 'alert-error']}>{flash.text}</div>}
+
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="number">{total}</div>
+            <div class="label">Total Messages</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{today}</div>
+            <div class="label">Today</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{thisWeek}</div>
+            <div class="label">This Week</div>
+        </div>
+    </div>
+
+    <div class="message-form">
+        <h2 style="color: var(--primary-green); margin-bottom: 20px;">Post a Message</h2>
+        <form method="POST" action="/guestbook">
+            <div class="form-group">
+                <label for="name">Name *</label>
+                <input type="text" id="name" name="name" required maxlength="100">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email (optional)</label>
+                <input type="email" id="email" name="email" maxlength="150">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea id="message" name="message" required minlength="10" maxlength="1000"></textarea>
+            </div>
+
+            {siteKey && (
+                <div class="form-group">
+                    <div class="cf-turnstile" data-sitekey={siteKey}></div>
+                </div>
+                <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+            )}
+
+            <button type="submit" class="btn-submit">Post Message</button>
+        </form>
+    </div>
+
+    <h2 style="color: var(--primary-green); margin-bottom: 20px;">Recent Messages</h2>
+
+    {messages.length === 0 ? (
+        <div class="message-card">
+            <p style="text-align: center; color: var(--text-secondary);">No messages yet. Be the first to post!</p>
+        </div>
+    ) : messages.map((m) => (
+        <div class="message-card">
+            <div class="message-header">
+                <span class="message-author">{m.name}</span>
+                <span class="message-date">{longDate(m.created_at)}</span>
+            </div>
+            <div class="message-body">
+                {m.message.split(/\r?\n/).map((line, i) => <>{i > 0 && <br />}{line}</>)}
+            </div>
+        </div>
+    ))}
+
+    {totalPages > 1 && (
+        <div class="pagination">
+            {currentPage > 1 && <a href={`?page=${currentPage - 1}`}>← Previous</a>}
+            {Array.from({ length: Math.min(5, totalPages) }, (_, k) => k + 1).map((i) =>
+                i === currentPage ? <span class="current">{i}</span> : <a href={`?page=${i}`}>{i}</a>
+            )}
+            {currentPage < totalPages && <a href={`?page=${currentPage + 1}`}>Next →</a>}
+        </div>
+    )}
+</Base>
