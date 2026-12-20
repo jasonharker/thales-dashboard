@@ -3,7 +3,7 @@
  * Mirrors the THALES SSOT. Public site: no IPs, VMIDs, ports, tunnel IDs or open issues.
  */
 
-export const AS_OF = 'October 31, 2026';
+export const AS_OF = 'December 19, 2026';
 
 export interface ProxmoxHost { name: string; model: string; cpu: string; ram: string; disk: string }
 export interface Device { name: string; model: string; role: string }
@@ -42,11 +42,11 @@ export const vlans: { name: string; purpose: string }[] = [
   { name: 'STORAGE', purpose: 'NAS and backup server' },
   { name: 'MEDIA', purpose: 'Plex' },
   { name: 'CLIENTS', purpose: 'Workstations' },
-  { name: 'DMZ', purpose: 'Reserved' },
+  { name: 'DMZ', purpose: 'Isolated audit host' },
   { name: 'Ceph mesh', purpose: 'OSD replication and corosync backup ring, physically separate' },
 ];
 
-/** Proxmox guests by host. Kubernetes node VMs are listed in `kubernetes`; thales-04 runs nothing else. */
+/** Proxmox guests by host. Kubernetes node VMs are listed in `kubernetes`. */
 export const guests: Record<string, Guest[]> = {
   'thales-01': [
     { name: 'cratylus-01', type: 'LXC', role: 'Technitium DNS' },
@@ -67,6 +67,10 @@ export const guests: Record<string, Guest[]> = {
     { name: 'chilon', type: 'LXC', role: 'Syslog collector' },
     { name: 'odysseus', type: 'LXC', role: 'AI workspace' },
   ],
+  'thales-04': [
+    { name: 'aristides', type: 'LXC', role: 'euthyna — whole-system mistake audit, isolated in the DMZ' },
+    { name: 'hippocrates', type: 'LXC', role: 'Read-only triage access for an external AI agent' },
+  ],
 };
 
 export const storage: Named[] = [
@@ -77,7 +81,7 @@ export const storage: Named[] = [
 
 export const kubernetes: { name: string; summary: string; nodes: K8sNode[] } = {
   name: 'anaximander',
-  summary: 'Talos Linux v1.12.4, Kubernetes v1.35.0 — 3 control planes, 4 workers, all VMs on Proxmox. Immutable, API-only nodes: no shell, no SSH.',
+  summary: 'Talos Linux v1.14.5, Kubernetes v1.36.6 — 3 control planes, 4 workers, all VMs on Proxmox. Immutable, API-only nodes: no shell, no SSH.',
   nodes: [
     { name: 'anaximander-cp1', role: 'control-plane', host: 'thales-01' },
     { name: 'anaximander-cp2', role: 'control-plane', host: 'thales-02' },
@@ -95,7 +99,7 @@ export const platform: { name: string; version: string; purpose: string }[] = [
   { name: 'ceph-csi-rbd', version: '3.17.1', purpose: 'Default StorageClass on the Proxmox Ceph cluster' },
   { name: 'HashiCorp Vault', version: 'chart 0.34.1', purpose: 'KV v2 secrets, Kubernetes auth, audit log, daily Raft snapshots' },
   { name: 'External Secrets', version: 'chart 2.9.0', purpose: 'Per-namespace Vault SecretStores; Reloader restarts consumers on change' },
-  { name: 'Kyverno', version: 'v1.19.2', purpose: 'Admission control — seven CEL policies, in audit mode' },
+  { name: 'Kyverno', version: 'v1.19.2', purpose: 'Admission control — seven CEL policies, five enforcing and two in audit' },
   { name: 'Traefik', version: 'v3.7', purpose: 'Ingress DaemonSet behind a Cilium LoadBalancer and the Cloudflare tunnel' },
   { name: 'Authentik', version: '2025.2.4', purpose: 'SSO — AD as LDAP source, OIDC and forward-auth for apps' },
   { name: 'Knative Serving', version: 'v1.23.0', purpose: 'Scale-to-zero services on Kourier' },
@@ -108,6 +112,7 @@ export const workloads: Workload[] = [
   { name: 'Portfolio', namespace: 'portfolio', what: 'jasonharker.com — static Astro, Flagger blue/green', public: true },
   { name: 'This site', namespace: 'lemp', what: 'Astro on Node.js + MariaDB', public: true },
   { name: 'City Pulse', namespace: 'city-pulse', what: 'Las Vegas place-history site — Go + PostgreSQL', public: true },
+  { name: 'Objectle', namespace: 'objectle', what: 'Daily 3D-object guessing game — Three.js, Fastify + PostgreSQL', public: true },
   { name: 'Nextcloud', namespace: 'nextcloud', what: 'File sync and office suite, OIDC login', public: true },
   { name: 'Grafana', namespace: 'monitoring', what: 'Dashboards, metrics, logs, alerting', public: true },
   { name: 'Authentik', namespace: 'authentik', what: 'Identity provider', public: true },
@@ -115,6 +120,7 @@ export const workloads: Workload[] = [
   { name: 'Jenkins', namespace: 'jenkins', what: 'CI: Kaniko build, Trivy gate, push, Flux commit', public: true },
   { name: 'Navidrome', namespace: 'media', what: 'Music streaming', public: true, relay: true },
   { name: 'Media automation', namespace: 'media', what: 'Sonarr, Radarr, Lidarr, Prowlarr, Bazarr, SABnzbd, Overseerr, Wizarr', public: false },
+  { name: 'Backstage', namespace: 'backstage', what: 'Self-service templates: a new service or Knative function by pull request', public: false },
   { name: 'n8n', namespace: 'n8n', what: 'Alert triage, weekly audit, docs drift checks', public: false },
   { name: 'Oracle', namespace: 'oracle', what: 'pythia (Knative, scales to zero) and hestia, its watcher', public: false },
   { name: 'SSOT tools', namespace: 'ssot-tools', what: 'allocator (Knative, scales to zero) — next free docs number', public: false },
@@ -163,7 +169,7 @@ export const lessons: { title: string; lessons: string[] }[] = [
 ];
 
 export const versions: Record<string, string> = {
-  'Proxmox VE': '9.2', 'Talos Linux': 'v1.12.4', Kubernetes: 'v1.35.0', Cilium: '1.20.1',
+  'Proxmox VE': '9.2', 'Talos Linux': 'v1.14.5', Kubernetes: 'v1.36.6', Cilium: '1.20.1',
   Ceph: 'Squid 19.2.6', pfSense: '2.7.2', 'TrueNAS SCALE': '25.10', Traefik: 'v3.7',
   Authentik: '2025.2.4', Grafana: '12.4.12', Kyverno: 'v1.19.2', Vault: 'chart 0.34.1', 'Knative Serving': 'v1.23.0',
   Nextcloud: '34.0.3', 'Technitium DNS': '15.4',
