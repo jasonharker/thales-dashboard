@@ -31,12 +31,18 @@ spec:
     - sleep
     args:
     - 99d
+  # Snapshotting the build stage's node_modules OOMs at the namespace's 1Gi default.
   - name: kaniko
     image: gcr.io/kaniko-project/executor:debug
     command:
     - sleep
     args:
     - 99d
+    resources:
+      requests:
+        memory: 512Mi
+      limits:
+        memory: 4Gi
   - name: git
     image: alpine/git:2.54.0
     command:
