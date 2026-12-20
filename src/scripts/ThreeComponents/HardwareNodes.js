@@ -3,6 +3,8 @@
  * Colours come from the --scene-* tokens in dashboard.css :root.
  */
 
+import * as THREE from '../three.js';
+
 const css = getComputedStyle(document.documentElement);
 /** Hex number for a --scene-* token (fallback if the stylesheet hasn't applied). */
 export const sceneColor = (name, fallback) =>

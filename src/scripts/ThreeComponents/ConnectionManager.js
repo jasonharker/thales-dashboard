@@ -4,6 +4,7 @@
  * One link colour and one traffic colour, both from the --scene-* tokens.
  */
 
+import * as THREE from '../three.js';
 import { sceneColor } from './HardwareNodes.js';
 
 const LINK_COLOR    = sceneColor('link', '#1f7a3a');

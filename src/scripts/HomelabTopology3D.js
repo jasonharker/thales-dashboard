@@ -15,6 +15,8 @@
  *   InteractionManager- Mouse/touch events, hover tooltip, search
  */
 
+import * as THREE from './three.js';
+import { LEGACY_OUTPUT, LIGHT_SCALE } from './three.js';
 import { LAYER_CONFIG, sceneColor, createNodeMesh, createLabel } from './ThreeComponents/HardwareNodes.js';
 import { ConnectionManager }    from './ThreeComponents/ConnectionManager.js';
 import { InteractionManager }   from './ThreeComponents/InteractionManager.js';
@@ -81,6 +83,7 @@ class HomelabTopology3D {
         this._buildScene();
         this._setupInteraction();
         this._setupLayerControls();
+        this._setupButtons();
         this._applyMobileLayers();
         this._setupVisibilityObserver();
         this._updateButtonStates();
@@ -116,11 +119,12 @@ class HomelabTopology3D {
         this.renderer.setSize(rect.width, rect.height, false);
         this.renderer.setPixelRatio(optimizer.getPixelRatio());
         this.renderer.setClearColor(bg);
+        this.renderer.outputColorSpace = LEGACY_OUTPUT;
 
         // Neutral light: node colour comes from the layer tokens, not from tinted lamps
-        this.scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+        this.scene.add(new THREE.AmbientLight(0xffffff, 0.45 * LIGHT_SCALE));
 
-        const directional = new THREE.DirectionalLight(0xffffff, 0.5);
+        const directional = new THREE.DirectionalLight(0xffffff, 0.5 * LIGHT_SCALE);
         directional.position.set(20, 30, 20);
         this.scene.add(directional);
 
@@ -155,7 +159,7 @@ class HomelabTopology3D {
     // ─── Scene Construction ──────────────────────────────────────────────────
 
     _buildScene() {
-        // Rendered by the template from InfrastructureData::getTopology()
+        // Rendered by TopologyData.astro from buildTopology() in src/data/infrastructure.ts
         const { nodes: allNodes, connections } = JSON.parse(document.getElementById('topology-data').textContent);
 
         // Build node meshes
@@ -489,7 +493,19 @@ class HomelabTopology3D {
         });
     }
 
-    // ─── Public Control API (called by StickyButtonBar / template) ────────────
+    // ─── Controls ────────────────────────────────────────────────────────────
+
+    /** Explorer buttons (no inline handlers: the CSP is script-src 'self'). */
+    _setupButtons() {
+        document.querySelectorAll('[data-view]').forEach(btn =>
+            btn.addEventListener('click', () => this.setView(btn.dataset.view)));
+        const on = (sel, fn) => document.querySelector(sel)?.addEventListener('click', fn);
+        on('#rotateBtn',  () => this.toggleRotation());
+        on('#trafficBtn', () => this.toggleTraffic());
+        on('#labelsBtn',  () => this.toggleLabels());
+        on('.node-drawer-close', () => this.hideNodeInfo());
+    }
+
 
     setView(view) {
         this._fit(VIEWS[view] ?? VIEWS.overview);
@@ -559,12 +575,9 @@ class HomelabTopology3D {
 // Auto-initialize when DOM ready and canvas present. Labels are drawn to canvases in the
 // page's mono face, so wait for fonts first.
 async function initHomelab() {
-    if (!document.getElementById('homelabCanvas') || typeof THREE === 'undefined') return;
+    if (!document.getElementById('homelabCanvas')) return;
     await document.fonts?.ready;
-    window.homelabTopology = new HomelabTopology3D();
-    window.dispatchEvent(new CustomEvent('homelabTopologyReady', {
-        detail: { topology: window.homelabTopology }
-    }));
+    new HomelabTopology3D();
 }
 
 if (document.readyState === 'loading') {

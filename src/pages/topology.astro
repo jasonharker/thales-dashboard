@@ -5,7 +5,6 @@ import '../styles/thales.css';
 
 const layers = { physical: 'Physical', proxmox: 'Proxmox', kubernetes: 'Kubernetes', services: 'Services', external: 'External' };
 const views = ['overview', 'side', 'top'];
-// ponytail: M1 shell only. M2 wires these controls with addEventListener (the PHP version used inline onclick).
 ---
 <Base title="Topology - THALES" active="topology" scene>
     <section class="scene scene--explore" aria-labelledby="scene-title">
@@ -55,4 +54,5 @@ const views = ['overview', 'side', 'top'];
     </section>
 
     <TopologyData slot="after" />
+    <script>import '../scripts/HomelabTopology3D.js';</script>
 </Base>

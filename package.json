@@ -14,7 +14,8 @@
   "dependencies": {
     "@astrojs/node": "11.1.15",
     "astro": "7.3.2",
-    "mysql2": "3.27.0"
+    "mysql2": "3.27.0",
+    "three": "0.186.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

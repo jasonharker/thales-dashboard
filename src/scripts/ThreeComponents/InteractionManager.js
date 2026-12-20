@@ -3,6 +3,8 @@
  * Owns: all user input handling, tooltip DOM element lifecycle, search highlight logic
  */
 
+import * as THREE from '../three.js';
+
 export class InteractionManager {
     /**
      * @param {HTMLCanvasElement} canvas - The Three.js renderer canvas
