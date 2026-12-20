@@ -17,5 +17,7 @@ export default defineConfig({
     ],
   },
   // Keep scripts and assets as files, never inlined, so the CSP can drop 'unsafe-inline' later.
-  vite: { build: { assetsInlineLimit: 0 } },
+  // noExternal bundles every server dependency into dist/server, so the runtime image needs no
+  // node_modules (192 MB of mostly build toolchain otherwise).
+  vite: { build: { assetsInlineLimit: 0 }, ssr: { noExternal: true } },
 });

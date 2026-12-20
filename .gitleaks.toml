@@ -1,0 +1,17 @@
+# Leak scan for a public repo: gitleaks' default secret rules, plus private addresses.
+#   gitleaks git --config .gitleaks.toml --redact -v .     full history
+title = "thales-dashboard"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "rfc1918-address"
+description = "Private IPv4 address: the public repo must not map the lab"
+regex = '''\b(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b'''
+keywords = ["10.", "172.", "192.168."]
+
+  [[rules.allowlists]]
+  description = "The in-cluster registry Jenkins builds against"
+  regexTarget = "line"
+  regexes = ['''^\s*REGISTRY = '10\.10\.20\.31:5000'$''']
